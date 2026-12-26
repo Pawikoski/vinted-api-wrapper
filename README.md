@@ -1,244 +1,164 @@
-<a name="readme-top"></a>
+# Vinted API Wrapper
 
+[![PyPI](https://img.shields.io/pypi/v/vinted-api-wrapper)](https://pypi.org/project/vinted-api-wrapper/)
+[![Python](https://img.shields.io/pypi/pyversions/vinted-api-wrapper)](https://pypi.org/project/vinted-api-wrapper/)
+[![License](https://img.shields.io/badge/license-MIT-blue)](https://github.com/Pawikoski/vinted-api-wrapper/blob/master/LICENSE)
 
-<!-- PROJECT SHIELDS -->
-<p align="center">
-  <a href="https://github.com/Pawikoski/vinted-api-wrapper/graphs/contributors">
-    <img src="https://img.shields.io/github/contributors/Pawikoski/vinted-api-wrapper.svg?style=for-the-badge" alt="Contributors">
-  </a>
-  <a href="https://github.com/Pawikoski/vinted-api-wrapper/network/members">
-    <img src="https://img.shields.io/github/forks/Pawikoski/vinted-api-wrapper.svg?style=for-the-badge" alt="Forks">
-  </a>
-  <a href="https://github.com/Pawikoski/vinted-api-wrapper/stargazers">
-    <img src="https://img.shields.io/github/stars/Pawikoski/vinted-api-wrapper.svg?style=for-the-badge" alt="Stargazers">
-  </a>
-  <a href="https://github.com/Pawikoski/vinted-api-wrapper/issues">
-    <img src="https://img.shields.io/github/issues/Pawikoski/vinted-api-wrapper.svg?style=for-the-badge" alt="Issues">
-  </a>
-  <a href="https://github.com/Pawikoski/vinted-api-wrapper/pulls">
-    <img src="https://img.shields.io/github/issues-pr/Pawikoski/vinted-api-wrapper?style=for-the-badge" alt="Pull Requests">
-  </a>
-  <a href="https://github.com/Pawikoski/vinted-api-wrapper/blob/master/LICENSE">
-    <img src="https://img.shields.io/github/license/Pawikoski/vinted-api-wrapper.svg?style=for-the-badge" alt="License">
-  </a>
-</p>
+Search Vinted, read item descriptions and galleries, and check whether an item is still available. This unofficial Python library supports synchronous and asynchronous clients. It reads public marketplace data as a guest. Creating a client makes no network requests.
 
-<p align="center">
-  <a href="https://pypi.org/project/vinted-api-wrapper/">
-    <img src="https://img.shields.io/pypi/v/vinted-api-wrapper?style=for-the-badge" alt="PyPi">
-  </a>
-  <a href="https://www.python.org/downloads/">
-    <img src="https://img.shields.io/badge/python-3.10%2B-blue?style=for-the-badge" alt="Python">
-  </a>
-</p>
+**Service availability varies.** Vinted can change its website, restrict access or return stale results. In a release check the Polish catalog parser handled saved responses successfully, while a separate live guest request returned HTTP 403. Successful parsing of saved data does not guarantee live access. Respect the marketplace's terms, access decisions and request limits. The library has no account login or purchase operations.
 
+## Install
 
+Use Python 3.10 or later in a virtual environment.
 
-<!-- PROJECT LOGO -->
-<br />
-<div align="center">
-  <a href="https://github.com/Pawikoski/vinted-api-wrapper">
-    <img src="images/image.png" alt="Logo" height="80">
-  </a>
-
-<h3 align="center">Vinted Api Wrapper</h3>
-
-  <p align="center">
-    Simple client for Vinted Developer API written in Python
-    <br />
-    <a href="https://github.com/Pawikoski/vinted-api-wrapper"><strong>« Explore the docs »</strong></a>
-    <br />
-    <br />
-    <a href="https://github.com/Pawikoski/vinted-api-wrapper/issues/new?labels=bug&template=bug-report---.md">Report Bug</a>
-    ·
-    <a href="https://github.com/Pawikoski/vinted-api-wrapper/issues/new?labels=enhancement&template=feature-request---.md">Request Feature</a>
-  </p>
-</div>
-
-
-
-<!-- TABLE OF CONTENTS -->
-<details>
-  <summary>📋 Table of Contents</summary>
-  <ol>
-    <li>
-      <a href="#about-the-project">About The Project</a>
-      <ul>
-        <li><a href="#built-with">Built With</a></li>
-      </ul>
-    </li>
-    <li>
-      <a href="#getting-started">Getting Started</a>
-      <ul>
-        <li><a href="#prerequisites">Prerequisites</a></li>
-        <li><a href="#installation">Installation</a></li>
-      </ul>
-    </li>
-    <li><a href="#usage">Usage</a></li>
-    <li><a href="#contributing">Contributing</a></li>
-    <li><a href="#license">License</a></li>
-    <li><a href="#contact">Contact</a></li>
-  </ol>
-</details>
-
-
-
-<!-- ABOUT THE PROJECT -->
-## ℹ️ About The Project
-
-The Vinted API Wrapper is a Python-based tool designed to interact with the Vinted marketplace. It provides a set of methods for fetching product data, user information, and catalog details directly from Vinted's API. The wrapper streamlines the process of making API requests, handling cookies, and parsing JSON responses into structured Python `dataclass` objects. It enables developers to search, filter, and retrieve data efficiently, making it easier to integrate Vinted's functionalities into their own applications.
-
-<p align="right">(<a href="#readme-top">back to top ⬆️</a>)</p>
-
-
-
-## ⚙️ Built With
-
-[![Python][Python]][Python-url]
-[![requests][requests]][requests-url]
-[![dacite][dacite]][dacite-url]
-
-<p align="right">(<a href="#readme-top">back to top ⬆️</a>)</p>
-
-
-
-<!-- GETTING STARTED -->
-## 🟢 Getting Started & Installation
-
-To use the Vinted API Wrapper you can clone the repository or use `pip` package (recommended)
-
-1. Install `vinted-api-wrapper` package
 ```sh
-pip install vinted-api-wrapper
+python -m pip install --upgrade vinted-api-wrapper
 ```
-2. Usage: Import the Vinted class into your Python script and start making API calls:
+
+The distribution is named `vinted-api-wrapper`. The import name is `vinted`.
+
+## Search
+
 ```python
 from vinted import Vinted
-vinted = Vinted()
+
+with Vinted(domain="pl", language="pl-PL") as client:
+    page = client.search(query="sneakers", price_to=150, currency="PLN")
+    for item in page.items:
+        print(item.title, item.url)
+        if item.price:
+            print(item.price.amount, item.price.currency_code)
 ```
-* To specify the Vinted marketplace domain for API requests, pass the desired domain when initializing the Vinted object. By default, the domain is set to vinted.pl. However, you can choose from the following supported domains:
+
+`search()` reads one page. It defaults to `page=1`, `per_page=96` and `order="newest_first"`. Supported orders also include `relevance`, `price_low_to_high` and `price_high_to_low`. A successful empty page has `items=[]`. Unrecognized responses raise an exception.
+
+Use `catalog_ids`, `brand_ids`, `size_ids`, `status_ids`, `color_ids`, `material_ids`, `patterns_ids`, `video_game_platform_ids` and `country_ids` to narrow results. A single ID and a list of IDs are both accepted. Filter IDs and availability depend on the marketplace.
+
+You can also pass a browser link. Its search filters take precedence over matching keyword arguments. Set the page, page size and order in Python. Tracking parameters and old page timestamps are dropped.
+
 ```python
-["pl", "fr", "at", "be", "cz", "de", "dk", "es", "fi", "gr", "hr", "hu", "it", "lt", "lu", "nl", "pt", "ro", "se", "sk", "co.uk", "com"]
+from vinted import Vinted
 
-# Usage example:
-vinted = Vinted(domain="fr")
+link = "https://www.vinted.pl/catalog?search_text=boots&price_to=120&currency=PLN"
+with Vinted() as client:
+    for item in client.iter_items(url=link, max_pages=2):
+        print(item.id, item.title)
 ```
 
-* To use a proxy for API requests, you can configure it when initializing the Vinted object:
+Both `iter_pages()` and `iter_items()` are lazy and default to one page. They follow `page.next_url` using the server's pagination timestamp. Pass `max_pages` to set a larger bound. To resume manually, use `client.search(url=page.next_url)` only when `page.next_url` is present.
+
+- Each page keeps the first position of a duplicate ID and prefers ordinary listing data when both placements appear. `page.promoted_ids` contains string IDs seen only in promoted placements on that page.
+- Across pages, `iter_items()` yields the first occurrence of each ID once.
+- `price`, `service_fee` and `total_item_price` are separate optional amounts. Use `decimal.Decimal` on a present `.amount` string for arithmetic. A displayed total may exclude shipping.
+- Some fields, including photos, seller and pagination, may be absent. A catalog result is a snapshot and cannot establish that an item is still for sale.
+
+## Item pages
+
+Pass a numeric ID, a relative item path or a full HTTPS link on the selected marketplace. Prefer the link returned by search when available.
+
 ```python
-# Configure proxy settings
-proxy_settings = {
-    'username': 'your_proxy_username',
-    'password': 'your_proxy_password',
-    'host': 'proxy_host',
-    'port': 'proxy_port'
-}
+from vinted import Vinted
 
-# Create proxy URL
-proxy_url = f"http://{proxy_settings['username']}:{proxy_settings['password']}@{proxy_settings['host']}:{proxy_settings['port']}"
-
-# Initialize Vinted with proxy
-vinted = Vinted(domain="fr", proxy=proxy_url)
+with Vinted() as client:
+    page = client.search(query="boots", per_page=12)
+    if page.items:
+        link = page.items[0].url
+        details = client.item_details(link)
+        print(details.description, details.attributes)
+        for photo_url in details.photos:
+            print(photo_url)
+        state = client.item_state(link)
+        print(state.active, state.shipping)
 ```
 
-<p align="right">(<a href="#readme-top">back to top ⬆️</a>)</p>
+| Method | Result |
+| --- | --- |
+| `item_details(id_or_url)` | An `ItemDetails` object with string ID, description, photo URLs, localized attributes, seller ID and any visible location, title, price and currency. Missing text is an empty string. |
+| `item_state(id_or_url)` | An `ItemState` with `active` and `shipping`. Shipping is `True`, `False` or `None` if unknown. HTTP 404 and 410 mean inactive for this method. |
+| `seller_id(id_or_url)` | The public seller ID as a string, or an empty string when unavailable. |
+| `profile_location(user_id)` | The location explicitly displayed on a public profile, when present. |
+| `item_info(id_or_url)` | Compatibility interface with `.item`, `.item.photos` and `.plugins`. |
+| `fetch_offer_description(url)` | Description text, or `None` when omitted. |
 
+Each method reads its own page. Reuse `details` when you need multiple fields. `item_details(..., include_location=True)` permits an additional profile request if the item omits its seller's location.
 
+## Members and filters
 
-<!-- USAGE EXAMPLES -->
-## ❓Usage
+`member_items(user_id)` reads the first visible grid of a public wardrobe from HTML, excluding recognized unavailable or reserved cards. It returns a `SearchResponse`. The following methods retain the JSON interfaces from earlier releases. Their availability depends on the domain and guest permissions. They have been tested against offline examples, and live support is unconfirmed.
 
-Using `vinted-api-wrapper` in Your Project
+| Methods | Returned data |
+| --- | --- |
+| `search_users(query)`, `user_info(user_id)` | `.users`, `.user` |
+| `user_items(user_id, page=1, per_page=96)` | `.items` from the member listings endpoint |
+| `user_feedbacks(user_id)`, `user_feedbacks_summary(user_id)` | `.user_feedbacks`, `.user_feedback_summary` |
+| `search_suggestions(query)`, `catalog_filters(query)` | `.search_suggestions`, `.filters` |
+| `catalogs_list()` | A list of catalog entries |
 
-The Vinted class provides several useful methods to interact with Vinted's API. Below are some key methods and examples:
+The default marketplace is `pl`. Other recognized suffixes are `at`, `be`, `co.uk`, `com`, `cz`, `de`, `dk`, `es`, `fi`, `fr`, `gr`, `hr`, `hu`, `it`, `lt`, `lu`, `nl`, `pt`, `ro`, `se` and `sk`. Recognition means the client can build URLs. Domains, languages and response formats can differ. The default language is `en-US`.
 
-* Search for Products: Search the Vinted marketplace by keywords and filters OR search url (more in docs).
-    ```python
-    items = vinted.search(query="sneakers", catalog_ids=1, brand_ids=100)
-    # SearchResponse(code=0, pagination=Pagination(...), dominant_brand=DominantBrand(...), items=[Item(id=1234567890, title='Nike shoes', price='35.0', is_visible=True, discount=None, brand_title='Nike', user=User(id=987654, login='foobar', ...more), url='https://www.vinted.pl/items/1234567890-nike-shoes', promoted=False, photo=ItemPhoto(...), favourite_count=0, service_fee='4.65', total_item_price='39.65', view_count=0, content_source='search',, search_tracking_params=SearchParams(...)), Item(...)], search_tracking_params=SearchTrackingParams(...)
-    ```
-* Get User Information: Retrieve details about a specific user.
-    ```python
-    user = vinted.user_info(12345)
-    # UserResponse(code=0, pagination=None, user=DetailedUser(id=12345, anon_id='xyz123', login='foobar', real_name=None, email=None, birthday=None, item_count=70, given_item_count=20, taken_item_count=5, followers_count=4, following_count=15, following_brands_count=1, positive_feedback_count=8, neutral_feedback_count=0, negative_feedback_count=0, ...more))
-    ```
-* Retrieve Item Details: Fetch detailed information about a specific item by its ID.
+## Async usage
 
-    ```python
-    user = vinted.item_info(12345)
-    # ItemsResponse(code=0, pagination=None, item=DetailedItem(id=5146387299, title='New Rock 38 38,5 buty na platformie nowe goth punk', brand_id=432, size_id=58, status_id=6, user_id=124343433, ...more))
-    ```
+```python
+import asyncio
+from vinted import AsyncVinted
 
-<!-- TODO: _For more examples, please refer to the [Documentation](https://example.com)_ -->
+async def main():
+    async with AsyncVinted(domain="pl") as client:
+        async for item in client.iter_items(query="jacket", max_pages=2):
+            print(item.title)
 
-<p align="right">(<a href="#readme-top">back to top ⬆️</a>)</p>
+asyncio.run(main())
+```
 
+Use `await client.search(...)` and `await client.item_details(...)` for individual calls. Each async client schedules HTTP work on a single worker thread, in order. Cancelling an await leaves an in-flight HTTP request running until completion or timeout. Use `async with` or `await client.aclose()` to release resources.
 
+## Handling errors
 
-<!-- CONTRIBUTING -->
-## 🌱 Contributing
+```python
+from vinted import HTTPError, InvalidResponseError, TransportError, Vinted
 
-Contributions are what make the open source community such an amazing place to learn, inspire, and create. Any contributions you make are **greatly appreciated**.
+try:
+    with Vinted(timeout=(5, 20)) as client:
+        results = client.search(query="scarf")
+except HTTPError as error:
+    print("HTTP", error.status, "retry delay in seconds", error.retry_after)
+except InvalidResponseError as error:
+    print("Unrecognized response", error.reason)
+except TransportError as error:
+    print("Connection failed", error)
+```
 
-If you have a suggestion that would make this better, please fork the repo and create a pull request. You can also simply open an issue with the tag "enhancement".
-Don't forget to give the project a star! Thanks again!
+`VintedError` is the common base exception. `InvalidUrlException` also derives from `ValueError`. Invalid arguments can raise `ValueError`. `RateLimitExceededException` is an `HTTPError` for HTTP 429. A retry delay of zero means no positive delay was supplied. Stop on 403 or 429 and honor any `Retry-After` delay. The client can renew an expired cached guest session once on 401 without a delay. It never automatically retries 403 or 429.
 
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the Branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+Reuse the client for related requests. Use one synchronous client per thread. The default connect and read timeouts are 5 and 20 seconds. To integrate an existing HTTP layer, subclass `GuestTransport` and override `get`. Supply it as `Vinted(transport=...)` on the same domain. Use a dedicated anonymous session. Externally supplied sessions remain owned by the caller.
 
-<p align="right">(<a href="#readme-top">back to top ⬆️</a>)</p>
+## Offline parsing
 
-## 🏆 Top contributors:
+No network access is needed for this example.
 
-<a href="https://github.com/pawikoski/vinted-api-wrapper/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=pawikoski/vinted-api-wrapper" alt="contrib.rocks image" />
-</a>
+```python
+from vinted import catalog_url, parse_catalog
 
+url = catalog_url(query="hat")
+payload = {"items": [{"id": 42, "title": "Blue hat", "url": "/items/42-blue-hat"}]}
+item = parse_catalog(payload, url).items[0]
+assert (item.id, item.title) == (42, "Blue hat")
+```
 
+Use `vinted.details.decode_component(content, content_type)` for public item HTML or React component bytes. Pass its text and the item ID as a string to `parse_details` or `parse_state`. `parse_member_items(content, user_id)` accepts public profile HTML.
 
-<!-- LICENSE -->
-## 📜 License
+## Upgrading from 0.3.9
 
-Distributed under the MIT License. See `LICENSE` for more information.
+Search now uses the marketplace catalog service. Missing metadata is optional, price fields use typed amounts, and failed reads raise exceptions instead of returning error dictionaries. `item_info()` keeps the response envelope, but fields that the public page omits are optional. Cookie management is internal. Remove calls to the old cookie helpers. See the [release notes](https://github.com/Pawikoski/vinted-api-wrapper/blob/master/CHANGELOG.md).
 
-<p align="right">(<a href="#readme-top">back to top ⬆️</a>)</p>
+## Contributing
 
+```sh
+python -m pip install -e .
+python -m unittest discover -s tests
+```
 
+Use synthetic examples in tests and bug reports. Include your Python version, domain, method and exception type. Keep cookies, credentials and identifiable member data out of reports.
 
-<!-- CONTACT -->
-## 📥 Contact
-  
-<a href="mailto:pawikoski@gmail.com">
-    <img src="https://img.shields.io/badge/Gmail-D14836?style=for-the-badge&logo=gmail&logoColor=white" alt="Gmail">
-</a>
-<a href="https://linkedin.com/in/paweł-stawikowski">
-    <img src="https://img.shields.io/badge/-LinkedIn-blue?style=for-the-badge&logo=Linkedin&logoColor=white" alt="LinkedIn">
-</a>
-<p align="right">(<a href="#readme-top">back to top ⬆️</a>)</p>
-
-
-
-
-<!-- MARKDOWN LINKS & IMAGES -->
-[contributors-shield]: https://img.shields.io/github/contributors/Pawikoski/vinted-api-wrapper.svg?style=for-the-badge
-[contributors-url]: https://github.com/Pawikoski/vinted-api-wrapper/graphs/contributors
-[forks-shield]: https://img.shields.io/github/forks/Pawikoski/vinted-api-wrapper.svg?style=for-the-badge
-[forks-url]: https://github.com/Pawikoski/vinted-api-wrapper/network/members
-[stars-shield]: https://img.shields.io/github/stars/Pawikoski/vinted-api-wrapper.svg?style=for-the-badge
-[stars-url]: https://github.com/Pawikoski/vinted-api-wrapper/stargazers
-[issues-shield]: https://img.shields.io/github/issues/Pawikoski/vinted-api-wrapper.svg?style=for-the-badge
-[issues-url]: https://github.com/Pawikoski/vinted-api-wrapper/issues
-[license-shield]: https://img.shields.io/github/license/Pawikoski/vinted-api-wrapper.svg?style=for-the-badge
-[license-url]: https://github.com/Pawikoski/vinted-api-wrapper/blob/master/LICENSE
-[linkedin-shield]: https://img.shields.io/badge/-LinkedIn-black.svg?style=for-the-badge&logo=linkedin&colorB=555
-[linkedin-url]: https://linkedin.com/in/paweł-stawikowski
-[product-image]: images/image.png
-[Python]: https://img.shields.io/badge/python-000000?style=for-the-badge&logo=python&logoColor=white
-[Python-url]: https://python.org/
-[dacite]: https://img.shields.io/badge/dacite-20232A?style=for-the-badge&logo=github&logoColor=61DAFB
-[dacite-url]: https://github.com/konradhalas/dacite
-[requests]: https://img.shields.io/badge/requests-35495E?style=for-the-badge&logo=github&logoColor=4FC08D
-[requests-url]: https://github.com/psf/requests
+[MIT license](https://github.com/Pawikoski/vinted-api-wrapper/blob/master/LICENSE). This project is independent of Vinted.
