@@ -1,64 +1,67 @@
+from dataclasses import dataclass, field
+from typing import Optional
+
 from .base import VintedResponse
 from .items import Item
 from .users import DetailedUser
-from dataclasses import dataclass
-from typing import List, Optional
 
 
 @dataclass
 class DominantBrand:
     id: int
-    title: str
-    slug: str
-    favourite_count: int
-    pretty_favourite_count: str
-    item_count: int
-    pretty_item_count: str
-    is_visible_in_listings: bool
-    requires_authenticity_check: bool
-    is_luxury: bool
-    is_hvf: bool
-    path: str
-    url: str
-    is_favourite: bool
+    title: Optional[str] = None
+    slug: Optional[str] = None
+    favourite_count: Optional[int] = None
+    pretty_favourite_count: Optional[str] = None
+    item_count: Optional[int] = None
+    pretty_item_count: Optional[str] = None
+    is_visible_in_listings: Optional[bool] = None
+    requires_authenticity_check: Optional[bool] = None
+    is_luxury: Optional[bool] = None
+    is_hvf: Optional[bool] = None
+    path: Optional[str] = None
+    url: Optional[str] = None
+    is_favourite: Optional[bool] = None
 
 
 @dataclass
 class SearchTrackingParams:
-    search_correlation_id: str
-    search_session_id: str
+    search_correlation_id: Optional[str] = None
+    search_session_id: Optional[str] = None
 
 
 @dataclass
 class SearchSuggestionParam:
-    title: List[str]
-    entity_combination: List[str]
-    source: List[str]
-    search_signals: List[str]
+    title: list[str] = field(default_factory=list)
+    entity_combination: list[str] = field(default_factory=list)
+    source: list[str] = field(default_factory=list)
+    search_signals: list[str] = field(default_factory=list)
 
 
 @dataclass
 class SearchSuggestion:
     title: str
-    total_score: int
-    origin_id: int
-    params: List[SearchSuggestionParam]
-    suggestion_id: int
-    suggestion_type: int
+    total_score: Optional[float] = None
+    origin_id: Optional[int] = None
+    params: list[SearchSuggestionParam] = field(default_factory=list)
+    suggestion_id: Optional[int] = None
+    suggestion_type: Optional[int] = None
 
 
 @dataclass
 class SearchResponse(VintedResponse):
     dominant_brand: Optional[DominantBrand]
-    items: List[Item]
-    search_tracking_params: SearchTrackingParams
+    items: list[Item]
+    search_tracking_params: Optional[SearchTrackingParams]
+    next_url: Optional[str] = None
+    promoted_ids: frozenset[str] = frozenset()
 
 
 @dataclass
 class UserSearchResponse(VintedResponse):
-    users: List[DetailedUser]
+    users: list[DetailedUser]
 
 
 @dataclass
 class SearchSuggestionsResponse(VintedResponse):
-    search_suggestions: List[SearchSuggestion]
+    search_suggestions: list[SearchSuggestion]

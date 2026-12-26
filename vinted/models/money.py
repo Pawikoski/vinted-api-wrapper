@@ -4,7 +4,7 @@ from typing import Optional
 
 @dataclass
 class MethodPay:
-    id: int
+    id: Optional[int]
     code: Optional[str]
     requires_credit_card: Optional[bool]
     event_tracking_code: Optional[str]
@@ -12,7 +12,7 @@ class MethodPay:
     enabled: Optional[bool]
     translated_name: Optional[str]
     note: Optional[str]
-    method_change_possible: bool
+    method_change_possible: Optional[bool]
 
 
 @dataclass
