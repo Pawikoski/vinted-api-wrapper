@@ -44,6 +44,22 @@ _MARKET_LOCALES: dict[Domain, str] = {
 }
 
 
+def _operation(url: str) -> str:
+    """Describe the failed request without exposing search terms, URLs or IDs."""
+    path = urlsplit(url).path
+    if path in ("", "/"):
+        return "home"
+    if path == "/svc-catalogue/items":
+        return "catalog"
+    if path.startswith("/items/"):
+        return "item"
+    if path.startswith("/member/"):
+        return "member"
+    if path.startswith("/api/v2/wardrobe/"):
+        return "wardrobe"
+    return "request"
+
+
 def _retry_after(value: str) -> int:
     try:
         return max(0, int(value))
@@ -133,10 +149,12 @@ class GuestTransport:
                 continue
             if not 200 <= response.status_code < 300:
                 error = RateLimitExceededException if response.status_code == 429 else HTTPError
+                operation = _operation(url)
                 raise error(
-                    f"Vinted returned HTTP {response.status_code}.",
+                    f"Vinted returned HTTP {response.status_code} ({operation}).",
                     status=response.status_code,
                     retry_after=_retry_after(response.headers.get("Retry-After", "")),
+                    operation=operation,
                 )
             return response
         raise TransportError("Too many redirects.")

@@ -22,12 +22,15 @@ class TransportError(VintedError):
 
 
 class HTTPError(VintedError):
-    """An unsuccessful HTTP response. retry_after is a delay in seconds."""
+    """An HTTP failure with a public operation label and retry delay in seconds."""
 
-    def __init__(self, message: str, *, status: int = 0, retry_after: int = 0):
+    def __init__(
+        self, message: str, *, status: int = 0, retry_after: int = 0, operation: str = "request"
+    ):
         super().__init__(message)
         self.status = status
         self.retry_after = retry_after
+        self.operation = operation
 
 
 class RateLimitExceededException(HTTPError):

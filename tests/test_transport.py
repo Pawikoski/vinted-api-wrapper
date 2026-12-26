@@ -94,6 +94,39 @@ class TransportTests(unittest.TestCase):
                 self.assertEqual((seen.exception.status, seen.exception.retry_after), (status, 45))
                 self.assertEqual(get.call_count, 1)
 
+    def test_refusal_reports_the_failed_step_without_leaking_input_or_retrying(self):
+        for operation, replies in [
+            ("home", [response(403)]),
+            ("catalog", [response(), response(403)]),
+        ]:
+            with (
+                self.subTest(operation=operation),
+                patch.object(self.session, "get", side_effect=replies) as get,
+                self.assertRaises(HTTPError) as caught,
+            ):
+                self.transport.clear_guest_session()
+                self.transport.json(URL + "?search_text=private")
+            self.assertEqual(get.call_count, len(replies))
+            self.assertEqual(caught.exception.operation, operation)
+            self.assertIn(operation, str(caught.exception))
+            self.assertNotIn("private", str(caught.exception))
+
+    def test_rate_limit_reports_the_resource_without_its_id(self):
+        for path, operation in [
+            ("/items/123-private", "item"),
+            ("/member/123", "member"),
+            ("/api/v2/wardrobe/123/items", "wardrobe"),
+            ("/unknown/123", "request"),
+        ]:
+            with (
+                self.subTest(path=path),
+                patch.object(self.session, "get", return_value=response(429)),
+                self.assertRaises(RateLimitExceededException) as caught,
+            ):
+                self.transport.get(self.transport.origin + path)
+            self.assertEqual(caught.exception.operation, operation)
+            self.assertNotIn("123", str(caught.exception))
+
     def test_expired_guest_only_retried_once(self):
         self.session.cookies.set("theme", "dark", domain=".vinted.pl")
 
