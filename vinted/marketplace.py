@@ -183,11 +183,47 @@ class Marketplace:
             raise InvalidResponseError("The response belongs to a different user.", reason="member")
         return result
 
+    def _wardrobe(self, user_id, page, per_page, order):
+        if order not in get_args(SortOption):
+            raise ValueError("Invalid sort order.")
+        payload = self._marketplace(
+            Endpoints.USER_ITEMS,
+            member=user_id,
+            order=order,
+            **_page(page, per_page),
+        )
+        if not isinstance(payload.get("items"), list):
+            raise InvalidResponseError("Missing wardrobe items.", reason="member")
+        for row in payload["items"]:
+            if not isinstance(row, dict):
+                raise InvalidResponseError("Malformed wardrobe item.", reason="member")
+            user = row.get("user")
+            owners = (row.get("user_id"), user.get("id") if isinstance(user, dict) else None)
+            if any(owner is not None and str(owner) != str(user_id) for owner in owners):
+                raise InvalidResponseError("Unexpected wardrobe owner.", reason="member")
+        return payload
+
     def member_items(self, user_id: int | str) -> SearchResponse:
-        """Read the visible part of a public wardrobe from its HTML profile page."""
-        user_id = _member_id(user_id)
-        response = self._get(f"{self.base_url}/member/{user_id}")
-        return parse_member_items(response.content, user_id, domain=self.domain)
+        """Read the first wardrobe page as catalog cards, omitting unavailable items."""
+        # Public profiles can render their grid only after the HTML has loaded.
+        member = _member_id(user_id)
+        payload = self._wardrobe(member, 1, 96, "newest_first")
+        rows = []
+        for row in payload["items"]:
+            if row.get("is_visible") is False or any(
+                row.get(flag)
+                for flag in ("is_reserved", "is_hidden", "is_closed", "is_draft", "is_sold")
+            ):
+                continue
+            user = row.get("user")
+            rows.append(
+                {
+                    **row,
+                    "url": row.get("url") or row.get("path"),
+                    "user": {**(user if isinstance(user, dict) else {}), "id": member},
+                }
+            )
+        return parse_catalog({"items": rows}, catalog_endpoint(self.domain), domain=self.domain)
 
     def user_items(
         self,
@@ -196,17 +232,8 @@ class Marketplace:
         per_page: int = 96,
         order: SortOption = "newest_first",
     ) -> UserItemsResponse:
-        """Read one page from the user items JSON endpoint."""
-        if order not in get_args(SortOption):
-            raise ValueError("Invalid sort order.")
-        return self._collection(
-            Endpoints.USER_ITEMS,
-            UserItemsResponse,
-            "items",
-            member=user_id,
-            order=order,
-            **_page(page, per_page),
-        )
+        """Read one page of detailed wardrobe items, including availability flags."""
+        return decode(UserItemsResponse, self._wardrobe(_member_id(user_id), page, per_page, order))
 
     def user_feedbacks(
         self,

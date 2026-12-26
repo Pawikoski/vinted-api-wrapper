@@ -59,6 +59,9 @@ class MarketplaceTests(unittest.TestCase):
             ]
         }
         result = self.client.user_items(42, page=3, order="price_low_to_high")
+        self.assertEqual(
+            urlsplit(self.client._json.call_args.args[0]).path, "/api/v2/wardrobe/42/items"
+        )
         self.assertIsInstance(result.items[0], DetailedItem)
         self.assertEqual(result.items[0].price, "22.00")
         self.assertEqual(result.items[1].price.currency_code, "EUR")
@@ -158,18 +161,50 @@ CARD = """
 
 class WardrobeTests(unittest.TestCase):
     def test_visible_member_grid_excludes_recommendations_and_duplicates(self):
-        client = FixtureClient()
         html = f"<main>{CARD}{CARD}</main><aside>{CARD.replace('51', '41')}</aside>"
-        client._get.return_value.content = html.encode("utf-8")
-        (item,) = client.member_items("42").items
+        (item,) = parse_member_items(html, "42").items
         self.assertEqual((item.title, item.user.id), ("Boots, red", 42))
         self.assertEqual(item.url, "https://www.vinted.pl/items/51-boots")
         self.assertEqual(item.item_box.second_line, "Dobry")
         self.assertEqual((item.price.amount, item.price.currency_code), ("55.00", "PLN"))
         self.assertEqual(item.total_item_price.amount, "60.10")
         self.assertEqual(item.photo.url, "https://images1.vinted.net/1.webp")
-        client._get.assert_called_once_with("https://www.vinted.pl/member/42")
-        client._json.assert_not_called()
+
+    def test_dynamic_wardrobe_cards_use_public_item_data(self):
+        client = FixtureClient()
+        row = {
+            "id": 13,
+            "user_id": 42,
+            "title": "Boots",
+            "path": "/items/13-boots",
+            "price": {"amount": "18.95", "currency_code": "EUR"},
+            "photos": [{"url": "https://images.vinted.net/1"}],
+        }
+        client._json.return_value = {
+            "items": [
+                row,
+                row,
+                dict(row, is_reserved=True, id=14),
+                dict(row, is_closed=True, id=15),
+            ]
+        }
+        (item,) = client.member_items("42").items
+        self.assertEqual(
+            (item.title, item.id, item.user.id, item.price.amount), ("Boots", 13, 42, "18.95")
+        )
+        self.assertEqual(item.photo.url, "https://images.vinted.net/1")
+        self.assertEqual(urlsplit(client._json.call_args.args[0]).path, "/api/v2/wardrobe/42/items")
+        client._get.assert_not_called()
+
+    def test_wrong_owner_or_invalid_wardrobe_does_not_count_as_empty(self):
+        client = FixtureClient()
+        for row in (None, {"user_id": 5}, {"user": {"id": 43}, "user_id": 42}):
+            client._json.return_value = {"items": [row]}
+            for method in (client.member_items, client.user_items):
+                with self.assertRaises(InvalidResponseError):
+                    method(42)
+        client._json.return_value = {"items": []}
+        self.assertEqual(client.member_items(42).items, [])
 
     def test_reserved_sold_and_mismatched_cards_are_excluded(self):
         for invalid in (
