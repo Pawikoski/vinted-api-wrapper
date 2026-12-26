@@ -12,7 +12,7 @@ setup(
     packages=find_packages(),
     url="https://github.com/Pawikoski/vinted-api-wrapper",
     python_requires=">=3.10",
-    install_requires=["cloudscraper", "dacite", "beautifulsoup4"],
+    install_requires=["requests>=2.32,<3", "beautifulsoup4>=4.12,<5"],
     long_description=long_description,
     long_description_content_type="text/markdown",
     license="MIT",

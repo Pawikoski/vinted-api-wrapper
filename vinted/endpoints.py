@@ -2,10 +2,10 @@ from enum import Enum
 
 
 class Endpoints(Enum):
-    CATALOG_ITEMS = "/catalog/items"
+    CATALOG_ITEMS = "/svc-catalogue/items"
     CATALOG_FILTERS = "/catalog/filters"
     CATALOG_INITIALIZERS = "/catalog/initializers"
-    ITEMS = "/items/{}/details"  # Old endpoint /items/{id} is deprecated, use /items/{id}/details instead
+    ITEMS = "/items/{}"
     USERS = "/users"
     USER = "/users/{}"
     USER_FEEDBACKS = "/user_feedbacks"
