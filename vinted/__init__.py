@@ -1,5 +1,6 @@
 """Python client for public Vinted marketplace data."""
 
+from .async_client import AsyncVinted
 from .catalog import catalog_url, parse_catalog
 from .details import ItemDetails, ItemState, parse_details, parse_state
 from .exceptions import (
@@ -23,6 +24,7 @@ __license__ = "MIT"
 
 __all__ = [
     "Vinted",
+    "AsyncVinted",
     "GuestTransport",
     "Item",
     "ItemDetails",
