@@ -180,6 +180,8 @@ Search now uses the marketplace catalog service. Missing metadata is optional, p
 
 ## Contributing
 
+Write commit messages, pull request descriptions, code comments and documentation in English.
+
 ```sh
 python -m pip install -e .
 python -m unittest discover -s tests
