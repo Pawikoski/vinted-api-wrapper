@@ -1,4 +1,5 @@
 import unittest
+from typing import get_args
 from unittest.mock import patch
 
 from requests import Response, Session, Timeout
@@ -11,6 +12,7 @@ from vinted.exceptions import (
     RateLimitExceededException,
     TransportError,
 )
+from vinted.models.other import Domain
 from vinted.transport import GuestTransport
 
 URL = "https://api.vinted.pl/svc-catalogue/items"
@@ -51,6 +53,18 @@ class TransportTests(unittest.TestCase):
                 transport.get(URL)
             self.assertEqual(send.call_args.args[0].headers["User-Agent"], "ExampleClient/2.0")
             self.assertEqual(session.headers["User-Agent"], "ExampleClient/2.0")
+
+    def test_marketplace_is_independent_of_preferred_language(self):
+        for domain in get_args(Domain):
+            with self.subTest(domain=domain), Session() as session:
+                transport = GuestTransport(domain=domain, language="en-US", session=session)
+                with patch.object(session, "send", return_value=response()) as send:
+                    transport.json(f"https://api.vinted.{domain}/svc-catalogue/items")
+                home, catalog = (c.args[0] for c in send.call_args_list)
+                self.assertNotIn("Locale", home.headers)
+                self.assertEqual(catalog.headers["Accept-Language"], "en-US")
+                expected = {"co.uk": "GB", "com": "US"}.get(domain, domain.upper())
+                self.assertEqual(catalog.headers["Locale"].split("-")[1], expected)
 
     def test_guest_lifecycle_and_headers(self):
         self.transport.clear_guest_session()

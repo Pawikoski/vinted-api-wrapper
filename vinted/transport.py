@@ -17,6 +17,32 @@ from .exceptions import (
 )
 from .models.other import Domain
 
+# The marketplace and the preferred language for display are independent.
+_MARKET_LOCALES: dict[Domain, str] = {
+    "at": "de-AT",
+    "be": "fr-BE",
+    "co.uk": "en-GB",
+    "com": "en-US",
+    "cz": "cs-CZ",
+    "de": "de-DE",
+    "dk": "da-DK",
+    "es": "es-ES",
+    "fi": "fi-FI",
+    "fr": "fr-FR",
+    "gr": "el-GR",
+    "hr": "hr-HR",
+    "hu": "hu-HU",
+    "it": "it-IT",
+    "lt": "lt-LT",
+    "lu": "fr-LU",
+    "nl": "nl-NL",
+    "pl": "pl-PL",
+    "pt": "pt-PT",
+    "ro": "ro-RO",
+    "se": "sv-SE",
+    "sk": "sk-SK",
+}
+
 
 def _retry_after(value: str) -> int:
     try:
@@ -58,6 +84,7 @@ class GuestTransport:
                 }
             )
         self.language = language
+        self.locale = _MARKET_LOCALES[domain]
         self.update_proxy(proxy)
 
     def update_proxy(self, proxy: str | None) -> None:
@@ -86,9 +113,11 @@ class GuestTransport:
 
     def get(self, url: str, *, headers: dict | None = None) -> requests.Response:
         """Fetch public data, following only redirects on this marketplace."""
-        request_headers = {"Accept-Language": self.language, **(headers or {})}
         for _ in range(5):
             self._validate(url)
+            request_headers = {"Accept-Language": self.language, **(headers or {})}
+            if urlsplit(url).hostname == f"api.{self.host}":
+                request_headers.setdefault("Locale", self.locale)
             try:
                 response = self.session.get(
                     url,
