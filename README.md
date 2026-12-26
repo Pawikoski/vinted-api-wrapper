@@ -146,7 +146,7 @@ item = parse_catalog(payload, url).items[0]
 assert (item.id, item.title) == (42, "Blue hat")
 ```
 
-Use `vinted.details.decode_component(content, content_type)` for public item HTML or React component bytes. Pass its text and the item ID as a string to `parse_details` or `parse_state`. `parse_member_items(content, user_id)` accepts public profile HTML.
+Use `vinted.details.decode_component(content, content_type)` for public item HTML or React component bytes. Pass its text and the item ID to `parse_details` or `parse_state`. `parse_member_items(content, user_id)` accepts public profile HTML.
 
 ## Upgrading from 0.3.9
 

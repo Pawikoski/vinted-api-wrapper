@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vinted-api-wrapper"
+description = "Unofficial Python client for public Vinted searches, item pages and member listings"
+dynamic = ["version", "dependencies"]
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Paweł Stawikowski", email = "pawikoski@gmail.com"}]
+keywords = ["vinted", "marketplace", "catalog", "asyncio"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/Pawikoski/vinted-api-wrapper"
+Issues = "https://github.com/Pawikoski/vinted-api-wrapper/issues"
+Changelog = "https://github.com/Pawikoski/vinted-api-wrapper/blob/master/CHANGELOG.md"
+
+[tool.setuptools.dynamic]
+version = {attr = "vinted.__version__"}
+dependencies = {file = ["requirements.txt"]}
+
+[tool.setuptools.packages.find]
+include = ["vinted", "vinted.*"]
+
+[tool.setuptools.package-data]
+vinted = ["py.typed"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
