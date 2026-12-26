@@ -119,6 +119,12 @@ class MarketplaceTests(unittest.TestCase):
         self.read.return_value = {"users": []}
         self.assertEqual(self.client.search_users("a").users, [])
 
+    def test_string_seller_id_is_accepted(self):
+        self.read.return_value = {"user": {"id": 9}}
+        self.assertEqual(self.client.user_info("9").user.id, 9)
+        self.read.return_value = {"items": []}
+        self.assertEqual(self.client.user_items("9").items, [])
+
     def test_invalid_input_never_reaches_transport(self):
         for argument in ("../users", -4, True, 0, None):
             with self.subTest(argument=argument), self.assertRaises(ValueError):
@@ -155,7 +161,7 @@ class WardrobeTests(unittest.TestCase):
         client = FixtureClient()
         html = f"<main>{CARD}{CARD}</main><aside>{CARD.replace('51', '41')}</aside>"
         client._get.return_value.content = html.encode("utf-8")
-        (item,) = client.member_items(42).items
+        (item,) = client.member_items("42").items
         self.assertEqual((item.title, item.user.id), ("Boots, red", 42))
         self.assertEqual(item.url, "https://www.vinted.pl/items/51-boots")
         self.assertEqual(item.item_box.second_line, "Dobry")

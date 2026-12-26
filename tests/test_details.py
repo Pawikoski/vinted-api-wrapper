@@ -127,6 +127,15 @@ class ItemTests(unittest.TestCase):
         self.assertEqual(item.photos, [url])
         self.assertEqual(item.seller_id, "")
 
+    def test_partial_gallery_after_description_excludes_avatar(self):
+        component = (
+            'x:{"plugins":[{"type":"description","data":{"item_id":"42","description":"Example"}},'
+        )
+        component += '{"type":"user_info_header","data":{"item_id":"42","photos":[{"url":"https://images.vinted.net/avatar"}]}}],'
+        component += '"gallery":{"item_id":"42","photos":[{"url":"https://images.vinted.net/1"}]}'
+        self.assertEqual(parse_details(component, 42).photos, ["https://images.vinted.net/1"])
+        self.assertTrue(parse_state('1:{"item_id":"42","is_closed":false}', 42).active)
+
     def test_gallery_in_fragment(self):
         component = 'x:{"plugins":[],"gallery":{"item_id":"42","photos":[{"url":"https://images.vinted.net/1"}]}'
         self.assertEqual(parse_details(component, "42").photos, ["https://images.vinted.net/1"])

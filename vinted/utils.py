@@ -59,6 +59,10 @@ def parse_url_to_params(url: str, *, domain: str | None = None) -> dict[str, str
             "gclid",
         } or key.startswith("utm_"):
             continue
+        attribute = re.fullmatch(r"attribute_ids\[([a-zA-Z0-9_]+)\]", key)
+        if attribute:
+            attributes.setdefault(attribute[1], []).append(value)
+            continue
         name = key.removesuffix("[]")
         if name != key or name.endswith("_ids") or name == "catalog":
             attributes.setdefault(name.removesuffix("_ids"), []).append(value)

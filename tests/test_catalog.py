@@ -7,6 +7,12 @@ from vinted.utils import parse_url_to_params
 
 
 class CatalogURLTests(unittest.TestCase):
+    def test_existing_attribute_name_is_not_overwritten(self):
+        link = "https://www.vinted.pl/catalog?attribute_ids%5Bbrand%5D=13"
+        self.assertEqual(
+            parse_qs(urlsplit(catalog_url(link)).query)["attribute_ids[brand]"], ["13"]
+        )
+
     def test_public_filters_category_and_order(self):
         link = (
             "https://www.vinted.pl/catalog/15-clothes?brand_ids[]=44&price_from=0"

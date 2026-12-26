@@ -175,8 +175,9 @@ def _summary(item, data):
         item.currency_code = _text(currency)
 
 
-def parse_details(component: str, item_id: str, plugins: list | None = None) -> ItemDetails:
+def parse_details(component: str, item_id: int | str, plugins: list | None = None) -> ItemDetails:
     """Read fields belonging to one item, excluding recommendations and profile photos."""
+    item_id = str(item_id)
     if plugins is None:
         plugins = item_plugins(component)
     item = ItemDetails(id=item_id, seller_id=plugin_seller(plugins, item_id))
@@ -204,13 +205,22 @@ def parse_details(component: str, item_id: str, plugins: list | None = None) -> 
                 item.photos = _photos(record.get("photos"))
                 if item.photos:
                     break
-    if not item.photos and not matched:
+    if not item.photos and '"photos"' in component:
         # Some Flight chunks contain a gallery inside a non-JSON row.
+        # Exclude plugin data, which may contain the seller's avatar.
         marker = '"item_id":' + json.dumps(item_id) + ',"photos":'
-        start = component.find(marker + "[")
+        decoder = json.JSONDecoder()
+        cursor = 0
+        for match in re.finditer(r'"plugins"\s*:\s*(?=\[)', component):
+            try:
+                _, cursor = decoder.raw_decode(component, match.end())
+                break
+            except (ValueError, RecursionError):
+                continue
+        start = component.find(marker + "[", cursor)
         if start >= 0:
             try:
-                rows, _ = json.JSONDecoder().raw_decode(component, start + len(marker))
+                rows, _ = decoder.raw_decode(component, start + len(marker))
                 item.photos = _photos(rows)
             except (ValueError, RecursionError):
                 pass
@@ -232,8 +242,9 @@ def _shipping(pricing) -> bool | None:
     return None
 
 
-def parse_state(component: str, item_id: str) -> ItemState:
+def parse_state(component: str, item_id: int | str) -> ItemState:
     """Require an explicit boolean availability flag for the requested item."""
+    item_id = str(item_id)
     active = None
     shipping = None
     for data in _records(component, '"is_closed"', '"pricingServices"'):

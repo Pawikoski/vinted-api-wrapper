@@ -48,6 +48,12 @@ def _positive(value: int, name: str) -> int:
     return value
 
 
+def _member_id(value: int | str) -> int:
+    if isinstance(value, str) and re.fullmatch(r"[1-9][0-9]{0,30}", value):
+        return int(value)
+    return _positive(value, "user_id")
+
+
 def _page(page, per_page):
     return {"page": _positive(page, "page"), "per_page": _positive(per_page, "per_page")}
 
@@ -109,9 +115,11 @@ def _card(grid, base_url, domain):
     return row
 
 
-def parse_member_items(content: bytes | str, user_id: int, *, domain: str = "pl") -> SearchResponse:
+def parse_member_items(
+    content: bytes | str, user_id: int | str, *, domain: str = "pl"
+) -> SearchResponse:
     """Parse the first visible wardrobe grid, excluding sold and reserved items."""
-    user_id = _positive(user_id, "user_id")
+    user_id = _member_id(user_id)
     endpoint = catalog_endpoint(domain)
     origin = f"https://www.vinted.{domain}"
     if isinstance(content, bytes):
@@ -144,7 +152,7 @@ class Marketplace:
     def _marketplace(self, endpoint, *, member=None, **params):
         path = endpoint.value
         if "{}" in path:
-            path = path.format(_positive(member, "user_id"))
+            path = path.format(_member_id(member))
         query = urlencode({key: value for key, value in params.items() if value is not None})
         payload = self._json(self.api_url + path + ("?" + query if query else ""))
         if (
@@ -168,22 +176,22 @@ class Marketplace:
             Endpoints.USERS, UserSearchResponse, "users", search_text=query, **_page(page, per_page)
         )
 
-    def user_info(self, user_id: int, localize: bool = False) -> UserResponse:
+    def user_info(self, user_id: int | str, localize: bool = False) -> UserResponse:
         payload = self._marketplace(Endpoints.USER, member=user_id, localize=str(localize).lower())
         result = decode(UserResponse, payload)
-        if result.user.id != user_id:
+        if result.user.id != _member_id(user_id):
             raise InvalidResponseError("The response belongs to a different user.", reason="member")
         return result
 
-    def member_items(self, user_id: int) -> SearchResponse:
+    def member_items(self, user_id: int | str) -> SearchResponse:
         """Read the visible part of a public wardrobe from its HTML profile page."""
-        user_id = _positive(user_id, "user_id")
+        user_id = _member_id(user_id)
         response = self._get(f"{self.base_url}/member/{user_id}")
         return parse_member_items(response.content, user_id, domain=self.domain)
 
     def user_items(
         self,
-        user_id: int,
+        user_id: int | str,
         page: int = 1,
         per_page: int = 96,
         order: SortOption = "newest_first",
@@ -202,7 +210,7 @@ class Marketplace:
 
     def user_feedbacks(
         self,
-        user_id: int,
+        user_id: int | str,
         page: int = 1,
         per_page: int = 20,
         by: Literal["all", "user", "system"] = "all",
@@ -213,15 +221,13 @@ class Marketplace:
             Endpoints.USER_FEEDBACKS,
             UserFeedbacksResponse,
             "user_feedbacks",
-            user_id=_positive(user_id, "user_id"),
+            user_id=_member_id(user_id),
             by=by,
             **_page(page, per_page),
         )
 
-    def user_feedbacks_summary(self, user_id: int) -> UserFeedbacksSummaryResponse:
-        payload = self._marketplace(
-            Endpoints.USER_FEEDBACKS_SUMMARY, user_id=_positive(user_id, "user_id")
-        )
+    def user_feedbacks_summary(self, user_id: int | str) -> UserFeedbacksSummaryResponse:
+        payload = self._marketplace(Endpoints.USER_FEEDBACKS_SUMMARY, user_id=_member_id(user_id))
         return decode(UserFeedbacksSummaryResponse, payload)
 
     def search_suggestions(self, query: str) -> SearchSuggestionsResponse:
