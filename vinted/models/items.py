@@ -169,6 +169,8 @@ class DetailedItem:
     total_item_price: Optional[str | CurrencyAmount] = None
     can_push_up: Optional[bool] = None
     stats_visible: Optional[bool] = None
+    is_sold: Optional[bool] = None
+    is_visible: Optional[bool] = None
 
 
 @dataclass

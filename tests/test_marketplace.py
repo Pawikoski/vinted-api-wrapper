@@ -68,6 +68,20 @@ class MarketplaceTests(unittest.TestCase):
         self.assertEqual(self.params()["page"], ["3"])
         self.assertEqual(self.params()["order"], ["price_low_to_high"])
 
+    def test_detailed_wardrobe_retains_availability_and_unknown_values(self):
+        self.read.return_value = {
+            "items": [
+                {"id": 31, "is_sold": True, "is_visible": False},
+                {"id": 32, "is_sold": False, "is_visible": True},
+                {"id": 33},
+            ]
+        }
+        items = self.client.user_items(42).items
+        self.assertEqual(
+            [(item.is_sold, item.is_visible) for item in items],
+            [(True, False), (False, True), (None, None)],
+        )
+
     def test_reviews_empty_summary_and_suggestions(self):
         self.read.return_value = {"user_feedbacks": [{"id": 89, "rating": 5, "user": {"id": 42}}]}
         result = self.client.user_feedbacks(25, by="system")
