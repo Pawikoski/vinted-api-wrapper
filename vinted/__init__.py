@@ -1,5 +1,6 @@
 """Python client for public Vinted marketplace data."""
 
+from ._version import __version__ as __version__
 from .async_client import AsyncVinted
 from .catalog import catalog_url, parse_catalog
 from .details import ItemDetails, ItemState, parse_details, parse_state
@@ -18,7 +19,6 @@ from .transport import GuestTransport
 from .vinted import Vinted
 
 __title__ = "vinted-api-wrapper"
-__version__ = "1.0.0"
 __author__ = "Paweł Stawikowski"
 __license__ = "MIT"
 

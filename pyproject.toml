@@ -30,7 +30,7 @@ Issues = "https://github.com/Pawikoski/vinted-api-wrapper/issues"
 Changelog = "https://github.com/Pawikoski/vinted-api-wrapper/blob/master/CHANGELOG.md"
 
 [tool.setuptools.dynamic]
-version = {attr = "vinted.__version__"}
+version = {attr = "vinted._version.__version__"}
 dependencies = {file = ["requirements.txt"]}
 
 [tool.setuptools.packages.find]

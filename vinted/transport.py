@@ -7,6 +7,7 @@ from urllib.parse import urljoin, urlsplit
 
 import requests
 
+from ._version import __version__
 from .exceptions import (
     HTTPError,
     InvalidResponseError,
@@ -50,6 +51,12 @@ class GuestTransport:
         self.timeout = timeout
         self._owned = session is None
         self.session = requests.Session() if session is None else session
+        if self._owned:
+            self.session.headers.update(
+                {
+                    "User-Agent": f"vinted-api-wrapper/{__version__} (+https://github.com/Pawikoski/vinted-api-wrapper)"
+                }
+            )
         self.language = language
         self.update_proxy(proxy)
 

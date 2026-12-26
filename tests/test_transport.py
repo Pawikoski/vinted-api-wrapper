@@ -3,6 +3,7 @@ from unittest.mock import patch
 
 from requests import Response, Session, Timeout
 
+from vinted import __version__
 from vinted.exceptions import (
     HTTPError,
     InvalidResponseError,
@@ -29,6 +30,27 @@ class TransportTests(unittest.TestCase):
         self.addCleanup(self.transport.close)
         self.session = self.transport.session
         self.session.cookies.set("access_token_web", "guest", domain=".vinted.pl")
+
+    def test_standalone_client_identifies_itself_for_home_and_catalog(self):
+        self.transport.clear_guest_session()
+        with patch.object(self.session, "send", return_value=response()) as send:
+            self.transport.json(URL)
+        self.assertEqual(len(send.call_args_list), 2)
+        for call in send.call_args_list:
+            request = call.args[0]
+            self.assertEqual(
+                request.headers["User-Agent"],
+                f"vinted-api-wrapper/{__version__} (+https://github.com/Pawikoski/vinted-api-wrapper)",
+            )
+
+    def test_external_client_retains_its_own_identity(self):
+        with Session() as session:
+            session.headers["User-Agent"] = "ExampleClient/2.0"
+            transport = GuestTransport(session=session)
+            with patch.object(session, "send", return_value=response()) as send:
+                transport.get(URL)
+            self.assertEqual(send.call_args.args[0].headers["User-Agent"], "ExampleClient/2.0")
+            self.assertEqual(session.headers["User-Agent"], "ExampleClient/2.0")
 
     def test_guest_lifecycle_and_headers(self):
         self.transport.clear_guest_session()
