@@ -103,10 +103,12 @@ The default marketplace is `pl`. Other recognized suffixes are `at`, `be`, `co.u
 import asyncio
 from vinted import AsyncVinted
 
+
 async def main():
     async with AsyncVinted(domain="pl") as client:
         async for item in client.iter_items(query="jacket", max_pages=2):
             print(item.title)
+
 
 asyncio.run(main())
 ```
