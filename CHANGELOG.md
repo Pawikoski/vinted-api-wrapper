@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.1
+
+- The standalone guest client now identifies itself with the package name, version and repository. Caller-supplied sessions keep their own identification.
+- Select the catalog locale from the marketplace domain independently of the preferred display language. Search and item prices were checked live in Poland, France, Germany and the UK.
+- Read public wardrobes from the current listings endpoint, including profiles whose initial HTML omits the listings. Preserve visibility and sold flags on detailed items.
+- Report the failed operation on `HTTPError`. A refusal on the homepage can now be distinguished from a catalog failure without logging request URLs.
+- Run `python -m vinted.check_public --domain pl --currency PLN` for an optional live guest check from an installed package.
+
 ## 1.0.0
 
 - Search by keyword, filter IDs or a marketplace link. Follow the pagination timestamp returned by the catalog service and deduplicate promoted placements.

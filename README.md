@@ -6,25 +6,33 @@
 
 Search Vinted, read item descriptions and galleries, and check whether an item is still available. This unofficial Python library supports synchronous and asynchronous clients. It reads public marketplace data as a guest. Creating a client makes no network requests.
 
-**Service availability varies.** Vinted can change its website, restrict access or return stale results. In a release check the Polish catalog parser handled saved responses successfully, while a separate live guest request returned HTTP 403. Successful parsing of saved data does not guarantee live access. Respect the marketplace's terms, access decisions and request limits. The library has no account login or purchase operations.
-
-## Install
+## Install and verify
 
 Use Python 3.10 or later in a virtual environment.
 
 ```sh
-python -m pip install --upgrade vinted-api-wrapper
+python -m pip install --upgrade "vinted-api-wrapper>=1.0.1"
 ```
 
-The distribution is named `vinted-api-wrapper`. The import name is `vinted`.
+The import name is `vinted`. The default client manages its own guest session. No account, external HTTP client or browser setup is required.
+
+To check your installation against the live marketplace, run this optional command once.
+
+```sh
+python -m vinted.check_public --domain pl --currency PLN
+```
+
+It searches for sneakers and reads the first item. It checks the ID and currency, prints counts without listing or member data, and exits with a nonzero status on failure. The currency check applies to all returned search prices and to the item page when it shows a currency.
+
+Vinted can change its website, restrict access or return stale results. Respect the marketplace's terms, access decisions and request limits. The library has no account login or purchase operations.
 
 ## Search
 
 ```python
 from vinted import Vinted
 
-with Vinted(domain="pl", language="pl-PL") as client:
-    page = client.search(query="sneakers", price_to=150, currency="PLN")
+with Vinted() as client:
+    page = client.search(query="sneakers", per_page=6)
     for item in page.items:
         print(item.title, item.url)
         if item.price:
@@ -83,19 +91,33 @@ with Vinted() as client:
 
 Each method reads its own page. Reuse `details` when you need multiple fields. `item_details(..., include_location=True)` permits an additional profile request if the item omits its seller's location.
 
+## Marketplaces
+
+`Vinted()` defaults to Poland. Set `domain` to choose the marketplace. The built-in transport selects the corresponding catalog locale. The separate `language` option sets the preferred display language and defaults to `en-US`. A `currency` search filter does not convert prices.
+
+These are the live search and item page checks for 1.0.1 from one environment. Availability can vary by network and time.
+
+| Marketplace | Client | Observed currency |
+| --- | --- | --- |
+| Poland | `Vinted()` | PLN |
+| France | `Vinted(domain="fr")` | EUR |
+| Germany | `Vinted(domain="de")` | EUR |
+| United Kingdom | `Vinted(domain="co.uk")` | GBP |
+
+The client also recognizes `at`, `be`, `com`, `cz`, `dk`, `es`, `fi`, `gr`, `hr`, `hu`, `it`, `lt`, `lu`, `nl`, `pt`, `ro`, `se` and `sk`. URL and locale selection for these domains are covered by offline tests. Live access and response formats may differ.
+
 ## Members and filters
 
-`member_items(user_id)` reads the first visible grid of a public wardrobe from HTML, excluding recognized unavailable or reserved cards. It returns a `SearchResponse`. The following methods retain the JSON interfaces from earlier releases. Their availability depends on the domain and guest permissions. They have been tested against offline examples, and live support is unconfirmed.
+`member_items(user_id)` reads the first public wardrobe page as a `SearchResponse`. It filters out items marked as reserved, sold, hidden, closed, drafts or invisible. For pagination and detailed records use `user_items(user_id, page=1, per_page=96)`. Optional fields such as `is_sold` and `is_visible` are `None` if omitted. Both methods were checked live on the Polish marketplace.
+
+The following compatibility methods have offline tests. Their availability depends on the marketplace and guest permissions.
 
 | Methods | Returned data |
 | --- | --- |
 | `search_users(query)`, `user_info(user_id)` | `.users`, `.user` |
-| `user_items(user_id, page=1, per_page=96)` | `.items` from the member listings endpoint |
 | `user_feedbacks(user_id)`, `user_feedbacks_summary(user_id)` | `.user_feedbacks`, `.user_feedback_summary` |
 | `search_suggestions(query)`, `catalog_filters(query)` | `.search_suggestions`, `.filters` |
 | `catalogs_list()` | A list of catalog entries |
-
-The default marketplace is `pl`. Other recognized suffixes are `at`, `be`, `co.uk`, `com`, `cz`, `de`, `dk`, `es`, `fi`, `fr`, `gr`, `hr`, `hu`, `it`, `lt`, `lu`, `nl`, `pt`, `ro`, `se` and `sk`. Recognition means the client can build URLs. Domains, languages and response formats can differ. The default language is `en-US`.
 
 ## Async usage
 
@@ -124,12 +146,14 @@ try:
     with Vinted(timeout=(5, 20)) as client:
         results = client.search(query="scarf")
 except HTTPError as error:
-    print("HTTP", error.status, "retry delay in seconds", error.retry_after)
+    print(error.operation, "HTTP", error.status, "retry delay in seconds", error.retry_after)
 except InvalidResponseError as error:
     print("Unrecognized response", error.reason)
 except TransportError as error:
     print("Connection failed", error)
 ```
+
+`HTTPError.operation` identifies where the request failed. For example, `HTTP 403 (home)` means the guest homepage request was refused before the catalog was queried. Other labels include `catalog`, `item`, `member`, `wardrobe` and the generic `request`. These labels omit search terms, URLs and IDs.
 
 `VintedError` is the common base exception. `InvalidUrlException` also derives from `ValueError`. Invalid arguments can raise `ValueError`. `RateLimitExceededException` is an `HTTPError` for HTTP 429. A retry delay of zero means no positive delay was supplied. Stop on 403 or 429 and honor any `Retry-After` delay. The client can renew an expired cached guest session once on 401 without a delay. It never automatically retries 403 or 429.
 
