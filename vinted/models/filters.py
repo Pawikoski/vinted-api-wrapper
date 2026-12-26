@@ -1,27 +1,28 @@
+from dataclasses import dataclass
+from typing import Any, List, Optional
+
 from .base import VintedResponse
 from .photos import PhotoThumbnail
-from dataclasses import dataclass
-from typing import Any, List, Literal, Optional
 
 
 @dataclass
 class SelectedFilter:
-    code: str
+    code: Optional[str]
     ids: list
 
 
 @dataclass
 class FilterOption:
-    id: int
-    title: str
-    type: Literal["navigational", "group", "default"]
+    id: Optional[int]
+    title: Optional[str]
+    type: Optional[str]
     options: Optional[List["FilterOption"]]
 
 
 @dataclass
 class SearchTranslationsNoResults:
-    body: str
-    title: str
+    body: Optional[str]
+    title: Optional[str]
 
 
 @dataclass
@@ -32,21 +33,21 @@ class SearchTranslations:
 
 @dataclass
 class Filter:
-    id: int
-    title: str
+    id: Optional[int]
+    title: Optional[str]
     code: str
-    display_type: Literal["hybrid_price", "list", "list_search"]
-    selection_type: Literal["default", "multi"]
+    display_type: Optional[str]
+    selection_type: Optional[str]
     is_selection_highlighted: Optional[bool]
     is_new_filter: Optional[bool]
     search_translations: Optional[SearchTranslations]
     options: List[FilterOption]
-    position: int
+    position: Optional[int]
 
 
 @dataclass
 class InitializersFilters:
-    query: str
+    query: Optional[str]
     catalogIds: list
     priceFrom: Any
     priceTo: Any
@@ -58,8 +59,8 @@ class InitializersFilters:
     videoGameRatingIds: list
     statusIds: list
     sortBy: Any
-    isPopularCatalog: bool
-    isPersonalizationDisabled: bool
+    isPopularCatalog: Optional[bool]
+    isPersonalizationDisabled: Optional[bool]
     catalogFrom: Any
     disableSearchSaving: Any
 
@@ -74,38 +75,38 @@ class CatalogPhoto:
 class Catalog:
     id: int
     title: str
-    code: str
+    code: Optional[str]
     size_group_id: Optional[int]
     size_group_ids: List[int]
     multiple_size_group_ids: Any
     leaf_multiple_size_group_ids: Any
-    shippable: bool
-    author_field_visibility: int
-    brand_field_visibility: int
-    book_title_field_visibility: int
-    color_field_visibility: int
-    isbn_field_visibility: int
-    size_field_visibility: int
-    video_game_rating_field_visibility: int
-    measurements_field_visibility: bool
-    condition_field_visible: bool
+    shippable: Optional[bool]
+    author_field_visibility: Optional[int]
+    brand_field_visibility: Optional[int]
+    book_title_field_visibility: Optional[int]
+    color_field_visibility: Optional[int]
+    isbn_field_visibility: Optional[int]
+    size_field_visibility: Optional[int]
+    video_game_rating_field_visibility: Optional[int]
+    measurements_field_visibility: Optional[bool]
+    condition_field_visible: Optional[bool]
     restricted_to_status_id: Any
     landing: Any
-    allow_browsing_subcategories: bool
+    allow_browsing_subcategories: Optional[bool]
     badge: Any
     package_size_ids: list
-    order: int
-    item_count: int
+    order: Optional[int]
+    item_count: Optional[int]
     photo: Optional[CatalogPhoto]
     unisex_catalog_id: Any
     catalogs: Optional[List["Catalog"]]
-    url: str
-    url_en: str
+    url: Optional[str]
+    url_en: Optional[str]
 
 
 @dataclass
 class SelectedDynamicFilter:
-    code: str
+    code: Optional[str]
     ids: list
 
 
@@ -127,4 +128,4 @@ class FiltersResponse(VintedResponse):
 @dataclass
 class InitializersResponse(VintedResponse):
     dtos: InitializersDtos
-    filters: InitializersFilters
+    filters: Optional[InitializersFilters]
