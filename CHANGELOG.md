@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fill `brand_title` and `size_title` on catalog items from `item_box` when the response omits them. Search results previously left both fields empty.
+
 ## 1.0.1
 
 - The standalone guest client now identifies itself with the package name, version and repository. Caller-supplied sessions keep their own identification.
