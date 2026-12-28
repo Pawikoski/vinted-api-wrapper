@@ -165,6 +165,22 @@ class CatalogParsingTests(unittest.TestCase):
         self.assertEqual(item.search_tracking_params.score, 1.2)
         self.assertNotIn("photo", product)
 
+    def test_brand_and_size_are_read_from_the_item_box(self):
+        def parse(*rows):
+            payload = {"items": [dict(id=i, title="Hat", url=f"/items/{i}", **row) for i, row in enumerate(rows, 1)]}
+            return parse_catalog(payload, catalog_endpoint("fr"), domain="fr").items
+
+        sized, condition_only, explicit, empty = parse(
+            {"item_box": {"first_line": "Example", "second_line": "M · Very good"}},
+            {"item_box": {"first_line": "Example", "second_line": "Very good"}},
+            {"brand_title": "Kept", "size_title": "L", "item_box": {"first_line": "Other", "second_line": "S · Good"}},
+            {"item_box": {"first_line": "", "second_line": ""}},
+        )
+        self.assertEqual((sized.brand_title, sized.size_title), ("Example", "M"))
+        self.assertEqual((condition_only.brand_title, condition_only.size_title), ("Example", None))
+        self.assertEqual((explicit.brand_title, explicit.size_title), ("Kept", "L"))
+        self.assertEqual((empty.brand_title, empty.size_title), (None, None))
+
     def test_missing_fields_and_scalar_price(self):
         item, other = parse_catalog(
             {

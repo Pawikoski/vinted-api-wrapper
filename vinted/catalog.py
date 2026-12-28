@@ -158,6 +158,14 @@ def _listing(row: dict, identifier: str, url: str, title: str, promoted: bool) -
         result.photo = result.photos[0]
     if result.user and result.user.id is not None and result.user.id < 1:
         result.user.id = None
+    box = result.item_box
+    if box:
+        if result.brand_title is None and box.first_line:
+            result.brand_title = box.first_line.strip()
+        # The catalog formats the second line as "size · condition".
+        size, separator, _ = (box.second_line or "").partition(" · ")
+        if result.size_title is None and separator and size.strip():
+            result.size_title = size.strip()
     return result
 
 
